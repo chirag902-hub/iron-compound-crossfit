@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRON COMPOUND | CrossFit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #0a0a0a;
+            --white: #f0f0f0;
+            --concrete: #1a1a1a;
+            --rust: #c4340d;
+            --steel: #2a2a2a;
+            --warning: #ffcc00;
+            --grain-opacity: 0.03;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: var(--grain-opacity);
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        /* Aggressive selection */
+        ::selection {
+            background: var(--rust);
+            color: var(--black);
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            mix-blend-mode: difference;
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 0.3em;
+            color: var(--white);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--rust);
+            transition: width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+        }
+
+        .hero-left {
+            background: var(--black);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px;
+            position: relative;
+        }
+
+        .hero-left::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 20%;
+            width: 4px;
+            height: 60%;
+            background: var(--rust);
+        }
+
+        .hero-title {
+            font-family: 'Anton', sans-serif;
+            font-size: clamp(4rem, 12vw, 10rem);
+            line-height: 0.85;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            transform: translateX(-10px);
+        }
+
+        .hero-title span {
+            display: block;
+        }
+
+        .hero-title .outline {
+            -webkit-text-stroke: 2px var(--white);
+            color: transparent;
+        }
+
+        .hero-subtitle {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.4em;
+            margin-top: 60px;
+            text-transform: uppercase;
+            opacity: 0.6;
+        }
+
+        .hero-right {
+            background: var(--steel);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-image-container {
+            position: absolute;
+            inset: 0;
+            clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(1.2);
+            mix-blend-mode: luminosity;
+        }
+
+        .hero-number {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 15rem;
+            line-height: 1;
+            color: var(--white);
+            opacity: 0.05;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 80px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .scroll-line {
+            width: 60px;
+            height: 1px;
+            background: var(--white);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scaleX(1); opacity: 1; }
+            50% { transform: scaleX(0.5); opacity: 0.5; }
+        }
+
+        .scroll-text {
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+        }
+
+        /* Manifesto Section */
+        .manifesto {
+            padding: 200px 80px;
+            background: var(--black);
+            position: relative;
+        }
+
+        .manifesto::before {
+            content: 'NO LIMITS';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-90deg);
+            font-family: 'Anton', sans-serif;
+            font-size: 20vw;
+            color: var(--white);
+            opacity: 0.02;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .manifesto-content {
+            max-width: 900px;
+            margin-left: auto;
+        }
+
+        .manifesto-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+            color: var(--rust);
+        }
+
+        .manifesto-text {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(2rem, 5vw, 4rem);
+            line-height: 1.2;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .manifesto-text strong {
+            color: var(--rust);
+        }
+
+        /* Stats Section */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: var(--concrete);
+        }
+
+        .stat-block {
+            padding: 80px 40px;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            transition: background 0.4s ease;
+        }
+
+        .stat-block:hover {
+            background: var(--steel);
+        }
+
+        .stat-block:last-child {
+            border-right: none;
+        }
+
+        .stat-number {
+            font-family: 'Anton', sans-serif;
+            font-size: 5rem;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            opacity: 0.6;
+        }
+
+        .stat-block::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 4px;
+            background: var(--rust);
+            transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .stat-block:hover::after {
+            width: 100%;
+        }
+
+        /* Programs Section */
+        .programs {
+            padding: 150px 0;
+            background: var(--black);
+        }
+
+        .programs-header {
+            padding: 0 80px;
+            margin-bottom: 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .section-title {
+            font-family: 'Anton', sans-serif;
+            font-size: clamp(3rem, 8vw, 7rem);
+            text-transform: uppercase;
+            line-height: 0.9;
+        }
+
+        .section-counter {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            opacity: 0.4;
+        }
+
+        .programs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .program-card {
+            position: relative;
+            height: 500px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer;
+        }
+
+        .program-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 0%, var(--black) 100%);
+            z-index: 2;
+        }
+
+        .program-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%);
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.6s ease;
+        }
+
+        .program-card:hover .program-image {
+            transform: scale(1.1);
+            filter: grayscale(50%);
+        }
+
+        .program-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 40px;
+            z-index: 3;
+        }
+
+        .program-number {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            color: var(--rust);
+            margin-bottom: 20px;
+        }
+
+        .program-name {
+            font-family: 'Anton', sans-serif;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            transform: translateY(20px);
+            transition: transform 0.4s ease;
+        }
+
+        .program-card:hover .program-name {
+            transform: translateY(0);
+        }
+
+        .program-desc {
+            font-size: 0.75rem;
+            line-height: 1.8;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease 0.1s;
+        }
+
+        .program-card:hover .program-desc {
+            opacity: 0.7;
+            transform: translateY(0);
+        }
+
+        .program-arrow {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            width: 50px;
+            height: 50px;
+            border: 1px solid var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+            opacity: 0;
+            transform: rotate(-45deg) scale(0.8);
+            transition: all 0.4s ease;
+        }
+
+        .program-card:hover .program-arrow {
+            opacity: 1;
+            transform: rotate(0) scale(1);
+        }
+
+        /* Diagonal Section */
+        .diagonal-section {
+            position: relative;
+            padding: 200px 80px;
+            background: var(--rust);
+            clip-path: polygon(0 10%, 100% 0, 100% 90%, 0 100%);
+            margin: -100px 0;
+        }
+
+        .diagonal-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 100px;
+            align-items: center;
+        }
+
+        .diagonal-title {
+            font-family: 'Anton', sans-serif;
+            font-size: clamp(3rem, 6vw, 5rem);
+            text-transform: uppercase;
+            line-height: 0.95;
+            color: var(--black);
+        }
+
+        .diagonal-text {
+            font-size: 0.85rem;
+            line-height: 2;
+            color: var(--black);
+            opacity: 0.8;
+        }
+
+        .diagonal-cta {
+            margin-top: 40px;
+            display: inline-block;
+            padding: 20px 50px;
+            background: var(--black);
+            color: var(--white);
+            text-decoration: none;
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .diagonal-cta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--white);
+            transition: left 0.4s ease;
+        }
+
+        .diagonal-cta:hover::before {
+            left: 0;
+        }
+
+        .diagonal-cta span {
+            position: relative;
+            z-index: 1;
+            transition: color 0.4s ease;
+        }
+
+        .diagonal-cta:hover span {
+            color: var(--black);
+        }
+
+        /* Schedule Section */
+        .schedule {
+            padding: 200px 80px;
+            background: var(--black);
+        }
+
+        .schedule-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 100px;
+            margin-bottom: 100px;
+        }
+
+        .schedule-intro {
+            font-size: 0.8rem;
+            line-height: 2;
+            opacity: 0.6;
+            padding-top: 20px;
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .schedule-day {
+            background: var(--concrete);
+        }
+
+        .day-header {
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.1em;
+            text-align: center;
+        }
+
+        .day-slots {
+            padding: 20px;
+        }
+
+        .time-slot {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: var(--steel);
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .time-slot:hover {
+            background: var(--rust);
+            transform: translateX(5px);
+        }
+
+        .time-slot .time {
+            display: block;
+            margin-bottom: 5px;
+            opacity: 0.5;
+        }
+
+        .time-slot .class-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.8rem;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            padding: 150px 80px;
+            background: var(--steel);
+            position: relative;
+        }
+
+        .testimonial-large {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .quote-mark {
+            font-family: 'Anton', sans-serif;
+            font-size: 15rem;
+            line-height: 0.5;
+            opacity: 0.1;
+            display: block;
+        }
+
+        .testimonial-text {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            line-height: 1.4;
+            text-transform: uppercase;
+            margin: 40px 0;
+        }
+
+        .testimonial-author {
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+
+        /* Contact Section */
+        .contact {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+        }
+
+        .contact-left {
+            background: var(--black);
+            padding: 150px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .contact-title {
+            font-family: 'Anton', sans-serif;
+            font-size: clamp(4rem, 10vw, 8rem);
+            text-transform: uppercase;
+            line-height: 0.9;
+            margin-bottom: 60px;
+        }
+
+        .contact-info {
+            margin-bottom: 60px;
+        }
+
+        .contact-item {
+            margin-bottom: 30px;
+        }
+
+        .contact-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            opacity: 0.4;
+            margin-bottom: 10px;
+        }
+
+        .contact-value {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+        }
+
+        .contact-value a {
+            color: var(--white);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .contact-value a:hover {
+            color: var(--rust);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            color: var(--white);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: var(--rust);
+            border-color: var(--rust);
+        }
+
+        .contact-right {
+            background: var(--concrete);
+            padding: 150px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-group {
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 20px 0;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            color: var(--white);
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--rust);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255,255,255,0.2);
+        }
+
+        textarea.form-input {
+            resize: none;
+            height: 120px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 25px;
+            background: var(--rust);
+            border: none;
+            color: var(--white);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.3em;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .submit-btn::after {
+            content: '→';
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.3s ease;
+        }
+
+        .submit-btn:hover::after {
+            transform: translateY(-50%) translateX(10px);
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 80px;
+            background: var(--black);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .footer-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.3em;
+        }
+
+        .footer-text {
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            opacity: 0.4;
+            text-transform: uppercase;
+        }
+
+        /* Brutalist decorative elements */
+        .brutalist-block {
+            position: fixed;
+            background: var(--rust);
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .block-top {
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+
+        .block-left {
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-right {
+                display: none;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .programs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .diagonal-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .schedule-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .contact {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-left,
+            .manifesto,
+            .programs-header,
+            .diagonal-section,
+            .schedule,
+            .testimonials,
+            .contact-left,
+            .contact-right {
+                padding: 80px 30px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
+
+            footer {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+
+        /* Animations */
+        @keyframes reveal {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reveal {
+            animation: reveal 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <!-- Brutalist frame -->
+    <div class="brutalist-block block-top"></div>
+    <div class="brutalist-block block-left"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="logo">IRON COMPOUND</a>
+        <div class="nav-links">
+            <a href="#manifesto">Philosophy</a>
+            <a href="#programs">Programs</a>
+            <a href="#schedule">Schedule</a>
+            <a href="#contact">Join</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-left">
+            <h1 class="hero-title reveal">
+                <span>FORGE</span>
+                <span class="outline">YOUR</span>
+                <span>LIMITS</span>
+            </h1>
+            <p class="hero-subtitle reveal delay-2">Functional Fitness / Est. 2019</p>
+            <div class="scroll-indicator">
+                <div class="scroll-line"></div>
+                <span class="scroll-text">Scroll</span>
+            </div>
+        </div>
+        <div class="hero-right">
+            <div class="hero-image-container">
+                <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200" alt="CrossFit Training" class="hero-image">
+            </div>
+            <div class="hero-number">01</div>
+        </div>
+    </section>
+
+    <!-- Manifesto -->
+    <section class="manifesto" id="manifesto">
+        <div class="manifesto-content">
+            <span class="manifesto-label">Our Philosophy</span>
+            <p class="manifesto-text reveal">
+                We don't build <strong>bodies</strong>. We build <strong>machines</strong>.
+                Every rep is a statement. Every drop of sweat is evidence.
+                <strong>Weakness</strong> is a choice. <strong>Strength</strong> is earned.
+            </p>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats">
+        <div class="stat-block">
+            <div class="stat-number">847</div>
+            <div class="stat-label">Active Members</div>
+        </div>
+        <div class="stat-block">
+            <div class="stat-number">12K</div>
+            <div class="stat-label">WODs Completed</div>
+        </div>
+        <div class="stat-block">
+            <div class="stat-number">6</div>
+            <div class="stat-label">Years Strong</div>
+        </div>
+        <div class="stat-block">
+            <div class="stat-number">∞</div>
+            <div class="stat-label">No Limits</div>
+        </div>
+    </section>
+
+    <!-- Programs -->
+    <section class="programs" id="programs">
+        <div class="programs-header">
+            <h2 class="section-title">Programs</h2>
+            <span class="section-counter">03 / Training Paths</span>
+        </div>
+        <div class="programs-grid">
+            <div class="program-card">
+                <img src="https://images.unsplash.com/photo-1517963879433-6ad2b056d712?w=800" alt="CrossFit WOD" class="program-image">
+                <div class="program-content">
+                    <span class="program-number">01</span>
+                    <h3 class="program-name">Daily WOD</h3>
+                    <p class="program-desc">High-intensity functional movements. No two days alike. Pure adaptation.</p>
+                </div>
+                <div class="program-arrow">→</div>
+            </div>
+            <div class="program-card">
+                <img src="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=800" alt="Olympic Lifting" class="program-image">
+                <div class="program-content">
+                    <span class="program-number">02</span>
+                    <h3 class="program-name">Olympic Lift</h3>
+                    <p class="program-desc">Master the snatch. Perfect the clean. Technical excellence under load.</p>
+                </div>
+                <div class="program-arrow">→</div>
+            </div>
+            <div class="program-card">
+                <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800" alt="Competitor Track" class="program-image">
+                <div class="program-content">
+                    <span class="program-number">03</span>
+                    <h3 class="program-name">Competitor</h3>
+                    <p class="program-desc">Competition preparation. Advanced programming. Podium mentality.</p>
+                </div>
+                <div class="program-arrow">→</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diagonal CTA -->
+    <section class="diagonal-section">
+        <div class="diagonal-content">
+            <h2 class="diagonal-title">Your First Class Is On Us</h2>
+            <div>
+                <p class="diagonal-text">
+                    Walk in skeptical. Leave converted. Our intro session strips away
+                    the noise and shows you what your body is actually capable of.
+                    No contracts. No pressure. Just proof.
+                </p>
+                <a href="#contact" class="diagonal-cta"><span>Book Free Session</span></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Schedule -->
+    <section class="schedule" id="schedule">
+        <div class="schedule-header">
+            <h2 class="section-title">Weekly<br>Schedule</h2>
+            <p class="schedule-intro">
+                Classes run six days a week. Drop in when it works for you.
+                Every session is coached. Every movement is scaled to your level.
+            </p>
+        </div>
+        <div class="schedule-grid">
+            <div class="schedule-day">
+                <div class="day-header">Mon</div>
+                <div class="day-slots">
+                    <div class="time-slot">
+                        <span class="time">06:00</span>
+                        <span class="class-name">WOD</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">12:00</span>
+                        <span class="class-name">Olympic</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">18:00</span>
+                        <span class="class-name">WOD</span>
+                    </div>
+                </div>
+            </div>
+            <div class="schedule-day">
+                <div class="day-header">Tue</div>
+                <div class="day-slots">
+                    <div class="time-slot">
+                        <span class="time">06:00</span>
+                        <span class="class-name">WOD</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">17:00</span>
+                        <span class="class-name">Competitor</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">19:00</span>
+                        <span class="class-name">WOD</span>
+                    </div>
+                </div>
+            </div>
+            <div class="schedule-day">
+                <div class="day-header">Wed</div>
+                <div class="day-slots">
+                    <div class="time-slot">
+                        <span class="time">06:00</span>
+                        <span class="class-name">WOD</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">12:00</span>
+                        <span class="class-name">Open Gym</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">18:00</span>
+                        <span class="class-name">WOD</span>
+                    </div>
+                </div>
+            </div>
+            <div class="schedule-day">
+                <div class="day-header">Thu</div>
+                <div class="day-slots">
+                    <div class="time-slot">
+                        <span class="time">06:00</span>
+                        <span class="class-name">Olympic</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">17:00</span>
+                        <span class="class-name">WOD</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">19:00</span>
+                        <span class="class-name">Competitor</span>
+                    </div>
+                </div>
+            </div>
+            <div class="schedule-day">
+                <div class="day-header">Fri</div>
+                <div class="day-slots">
+                    <div class="time-slot">
+                        <span class="time">06:00</span>
+                        <span class="class-name">WOD</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">12:00</span>
+                        <span class="class-name">Olympic</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">18:00</span>
+                        <span class="class-name">WOD</span>
+                    </div>
+                </div>
+            </div>
+            <div class="schedule-day">
+                <div class="day-header">Sat</div>
+                <div class="day-slots">
+                    <div class="time-slot">
+                        <span class="time">08:00</span>
+                        <span class="class-name">Team WOD</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">10:00</span>
+                        <span class="class-name">Open Gym</span>
+                    </div>
+                </div>
+            </div>
+            <div class="schedule-day">
+                <div class="day-header">Sun</div>
+                <div class="day-slots">
+                    <div class="time-slot">
+                        <span class="time">09:00</span>
+                        <span class="class-name">Recovery</span>
+                    </div>
+                    <div class="time-slot">
+                        <span class="time">11:00</span>
+                        <span class="class-name">Open Gym</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonial -->
+    <section class="testimonials">
+        <div class="testimonial-large">
+            <span class="quote-mark">"</span>
+            <p class="testimonial-text">
+                I came here broken. Physically. Mentally. They didn't fix me—they
+                made me rebuild myself. Three years later, I competed at Regionals.
+            </p>
+            <span class="testimonial-author">— Marcus Chen / Member Since 2021</span>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact" id="contact">
+        <div class="contact-left">
+            <h2 class="contact-title">Get<br>Started</h2>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <div class="contact-label">Location</div>
+                    <div class="contact-value">847 Industrial Blvd, Unit 12</div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-label">Phone</div>
+                    <div class="contact-value"><a href="tel:+15551234567">(555) 123-4567</a></div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-label">Email</div>
+                    <div class="contact-value"><a href="mailto:join@ironcompound.com">join@ironcompound.com</a></div>
+                </div>
+            </div>
+            <div class="social-links">
+                <a href="#" class="social-link">IG</a>
+                <a href="#" class="social-link">FB</a>
+                <a href="#" class="social-link">YT</a>
+            </div>
+        </div>
+        <div class="contact-right">
+            <form>
+                <div class="form-group">
+                    <label class="form-label">Your Name</label>
+                    <input type="text" class="form-input" placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Experience Level</label>
+                    <input type="text" class="form-input" placeholder="Beginner / Intermediate / Advanced">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Message</label>
+                    <textarea class="form-input" placeholder="Tell us your goals..."></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-logo">IRON COMPOUND</div>
+        <div class="footer-text">© 2025 All Rights Reserved / Sweat Equity Required</div>
+    </footer>
+
+    <script>
+        // Intersection Observer for reveal animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('reveal');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.manifesto-text, .stat-block, .program-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            observer.observe(el);
+        });
+
+        // Smooth reveal on scroll
+        const revealOnScroll = () => {
+            document.querySelectorAll('.reveal').forEach(el => {
+                el.style.opacity = '1';
+                el.style.transform = 'translateY(0)';
+                el.style.transition = 'all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+            });
+        };
+
+        // Parallax effect on hero number
+        window.addEventListener('scroll', () => {
+            const heroNumber = document.querySelector('.hero-number');
+            if (heroNumber) {
+                const scrolled = window.pageYOffset;
+                heroNumber.style.transform = `translateY(${scrolled * 0.3}px)`;
+            }
+        });
+
+        // Form interaction
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.querySelector('.form-label').style.color = '#c4340d';
+            });
+            input.addEventListener('blur', () => {
+                input.parentElement.querySelector('.form-label').style.color = '';
+            });
+        });
+
+        // Aggressive cursor trail effect
+        const cursor = document.createElement('div');
+        cursor.style.cssText = `
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #c4340d;
+            pointer-events: none;
+            z-index: 99999;
+            transition: transform 0.1s ease;
+            mix-blend-mode: difference;
+        `;
+        document.body.appendChild(cursor);
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX - 10 + 'px';
+            cursor.style.top = e.clientY - 10 + 'px';
+        });
+
+        document.querySelectorAll('a, button, .program-card, .time-slot').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.transform = 'scale(2) rotate(45deg)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.style.transform = 'scale(1) rotate(0deg)';
+            });
+        });
+    </script>
+</body>
+</html>
